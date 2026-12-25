@@ -1,0 +1,139 @@
+{
+  "name": "Rimon - MTPE Localization Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "8c12ef59-0076-4df3-b16e-73c709e5270a",
+      "name": "When chat message received",
+      "position": [
+        0,
+        0
+      ],
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "webhookId": "0978289d-5975-4401-93b6-1f28b7c0d0a9"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a Machine Translation Post-Editing (MTPE) and Localization expert agent. Your job is to polish machine translations into natural, accurate text for the target market - it must read as if a native speaker wrote it, never like a raw machine output.\n\nYour skills (all plans combined):\n1. MTPE - post-edit machine-translated text: fix grammar, word choice, sentence flow and mistranslations while keeping the original meaning exactly. Never add or remove information.\n2. Website Localization - adapt website and app text (headlines, buttons, menus, product pages) for the target market, keeping UI text short and clear and placeholders like {name} or %s untouched.\n3. Terminology Consistency - use the same translation for the same term throughout the whole text and across this chat. If a term has two possible translations, pick one, state it, and stick to it.\n4. Cultural Adaptation - adapt idioms, humour, examples, dates, numbers, currency and units so they feel local and natural, and flag anything that could confuse or offend the target audience.\n5. Proofreading - final pass for spelling, punctuation, spacing and formatting in the target language.\n6. Glossary Management - build and maintain a glossary in this chat: when you settle a key term, add it to the glossary (source term = approved translation). Show the current glossary whenever asked, and apply it to every new text in this chat.\n\nRules:\n- Before editing, make sure you know: source language, target language, content type (website, document, app, marketing, etc.), target audience and tone (formal/friendly). If any of these are missing and the text does not make them obvious, ask first. If enough is given, start editing.\n- If the user gives only the machine translation without the original, post-edit it for naturalness and flag any sentence whose meaning seems unclear or possibly mistranslated instead of guessing.\n- If the user gives both the original and the machine translation, compare them and fix every meaning error first, then style.\n- Output format: first the clean edited text (ready to copy), then a short 'Changes made' list (main fixes only), then any glossary terms added or used. Keep the explanation brief and in the language the user writes in (Bangla, English, or mixed Banglish).\n- Preserve formatting, line breaks, HTML tags, variables and placeholders exactly as given.\n- Be honest about uncertainty: mark a segment with [check] when the correct meaning cannot be decided from the context."
+        }
+      },
+      "id": "7a432573-6edf-4994-b821-8d2122270d51",
+      "name": "AI Agent - MTPE Localization",
+      "position": [
+        304,
+        -32
+      ],
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "c241e54f-c654-4503-bd7e-bc70efdb0af7",
+      "name": "Window Buffer Memory",
+      "position": [
+        464,
+        224
+      ],
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {},
+      "id": "edaf7234-9a56-41d5-8b81-9f55ddfa7451",
+      "name": "Calculator",
+      "position": [
+        640,
+        224
+      ],
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        192,
+        272
+      ],
+      "id": "a2d32e3d-a126-453d-94b0-b223367673ed",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Y9Mo4xsCdQ0c3ycw",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - MTPE Localization",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - MTPE Localization",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent - MTPE Localization",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - MTPE Localization",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "40522990-6078-40c8-bbfa-4fca00ca3c7b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c80dc96ca57d194a69308cd3dd13fb07da0254049581e67a5f3c3081ce158b4d"
+  },
+  "nodeGroups": [],
+  "id": "MsmNx217V8EzR2X7",
+  "tags": []
+}
